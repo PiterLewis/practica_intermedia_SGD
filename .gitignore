@@ -1,0 +1,11 @@
+node_modules/
+.env
+dist/
+*.log
+.DS_Store
+coverage/
+uploads/*.jpg
+uploads/*.jpeg
+uploads/*.png
+uploads/*.gif
+uploads/*.webp
