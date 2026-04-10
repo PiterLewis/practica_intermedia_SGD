@@ -1,0 +1,141 @@
+### BildyApp API — Ejemplos de endpoints
+### Configura las variables @host y @token antes de usarlos
+
+@host = http://localhost:3000
+@token = <access_token_aqui>
+@refresh = <refresh_token_aqui>
+
+### ─── 1. Registro ─────────────────────────────────────────────────────────────
+POST {{host}}/api/user/register
+Content-Type: application/json
+
+{
+  "email": "usuario@ejemplo.com",
+  "password": "Password123"
+}
+
+### ─── 2. Validar email ────────────────────────────────────────────────────────
+PUT {{host}}/api/user/validation
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "code": "123456"
+}
+
+### ─── 3. Login ───────────────────────────────────────────────────────────────
+POST {{host}}/api/user/login
+Content-Type: application/json
+
+{
+  "email": "usuario@ejemplo.com",
+  "password": "Password123"
+}
+
+### ─── 4. Onboarding — Datos personales ──────────────────────────────────────
+PUT {{host}}/api/user/register
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Juan",
+  "lastName": "García López",
+  "nif": "12345678A",
+  "address": {
+    "street": "Calle Mayor",
+    "number": "10",
+    "postal": "28001",
+    "city": "Madrid",
+    "province": "Madrid"
+  }
+}
+
+### ─── 5a. Onboarding — Empresa normal ───────────────────────────────────────
+PATCH {{host}}/api/user/company
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "isFreelance": false,
+  "name": "Acme S.L.",
+  "cif": "B12345678",
+  "address": {
+    "street": "Paseo de la Castellana",
+    "number": "100",
+    "postal": "28046",
+    "city": "Madrid",
+    "province": "Madrid"
+  }
+}
+
+### ─── 5b. Onboarding — Autónomo (discriminatedUnion) ───────────────────────
+PATCH {{host}}/api/user/company
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "isFreelance": true
+}
+
+### ─── 6. Logo de empresa ────────────────────────────────────────────────────
+PATCH {{host}}/api/user/logo
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=----Boundary
+
+------Boundary
+Content-Disposition: form-data; name="logo"; filename="logo.png"
+Content-Type: image/png
+
+< ./logo.png
+------Boundary--
+
+### ─── 7. Obtener perfil ──────────────────────────────────────────────────────
+GET {{host}}/api/user
+Authorization: Bearer {{token}}
+
+### ─── 8a. Refresh token ─────────────────────────────────────────────────────
+POST {{host}}/api/user/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh}}"
+}
+
+### ─── 8b. Logout ────────────────────────────────────────────────────────────
+POST {{host}}/api/user/logout
+Authorization: Bearer {{token}}
+
+### ─── 9a. Soft delete ───────────────────────────────────────────────────────
+DELETE {{host}}/api/user?soft=true
+Authorization: Bearer {{token}}
+
+### ─── 9b. Hard delete ───────────────────────────────────────────────────────
+DELETE {{host}}/api/user
+Authorization: Bearer {{token}}
+
+### ─── 10. Cambiar contraseña (bonus) ────────────────────────────────────────
+PUT {{host}}/api/user/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "currentPassword": "Password123",
+  "newPassword": "NewPassword456"
+}
+
+### ─── 11. Invitar compañero (bonus, solo admin) ─────────────────────────────
+POST {{host}}/api/user/invite
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "companero@ejemplo.com",
+  "name": "María",
+  "lastName": "Pérez"
+}
+
+### ─── Swagger UI ─────────────────────────────────────────────────────────────
+GET {{host}}/api-docs
+
+### ─── Health check ──────────────────────────────────────────────────────────
+GET {{host}}/health
