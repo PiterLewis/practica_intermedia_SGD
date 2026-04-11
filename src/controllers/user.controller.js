@@ -22,9 +22,25 @@ export const register = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-    const exists = await User.findOne({ email, status: 'verified' });
-    if (exists) {
-      return next(AppError.conflict('Ya existe una cuenta verificada con ese email'));
+    const existing = await User.findOne({ email });
+    if (existing) {
+      if (existing.status === 'verified') {
+        return next(AppError.conflict('Ya existe una cuenta verificada con ese email'));
+      }
+      // Pending user: refresh code and credentials so they can retry
+      existing.password = await bcrypt.hash(password, config.bcrypt.rounds);
+      existing.verificationCode = generateCode();
+      existing.verificationAttempts = 3;
+      const accessToken = signAccessToken(existing._id);
+      const refreshToken = signRefreshToken(existing._id);
+      existing.refreshToken = refreshToken;
+      await existing.save();
+      notificationService.emit('user:registered', { email: existing.email });
+      return res.status(201).json({
+        user: { email: existing.email, status: existing.status, role: existing.role },
+        accessToken,
+        refreshToken,
+      });
     }
 
     const hashed = await bcrypt.hash(password, config.bcrypt.rounds);

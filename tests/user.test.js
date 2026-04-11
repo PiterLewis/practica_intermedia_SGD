@@ -19,7 +19,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await mongoose.connection.db.dropDatabase();
+  if (mongoose.connection.db) {
+    await mongoose.connection.db.dropDatabase();
+  }
   await mongoose.disconnect();
 });
 
@@ -40,9 +42,9 @@ describe('POST /api/user/register', () => {
     accessToken = res.body.accessToken;
     refreshToken = res.body.refreshToken;
 
-    // Fetch the verificationCode directly from DB
+    // Fetch the verificationCode directly from DB (not exposed via toJSON)
     const User = (await import('../src/models/User.js')).default;
-    const user = await User.findOne({ email: EMAIL }).select('+verificationCode');
+    const user = await User.findOne({ email: EMAIL });
     verificationCode = user.verificationCode;
   });
 

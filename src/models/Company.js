@@ -21,7 +21,16 @@ const companySchema = new mongoose.Schema(
     logo: { type: String, default: null },
     isFreelance: { type: Boolean, default: false },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: {
+      transform: (_doc, ret) => {
+        delete ret.deleted;
+        delete ret.deletedAt;
+        return ret;
+      },
+    },
+  }
 );
 
 companySchema.plugin(softDeletePlugin);

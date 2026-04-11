@@ -29,7 +29,18 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    toJSON: { virtuals: true },
+    toJSON: {
+      virtuals: true,
+      transform: (_doc, ret) => {
+        delete ret.password;
+        delete ret.refreshToken;
+        delete ret.verificationCode;
+        delete ret.verificationAttempts;
+        delete ret.deleted;
+        delete ret.deletedAt;
+        return ret;
+      },
+    },
     toObject: { virtuals: true },
   }
 );

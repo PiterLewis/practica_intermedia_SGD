@@ -10,7 +10,7 @@ import { setupSwagger } from './docs/swagger.js';
 
 const app = express();
 
-// ─── Security ────────────────────────────────────────────────────────────────
+// ─── Security headers ────────────────────────────────────────────────────────
 app.use(helmet());
 app.use(cors());
 app.use(
@@ -22,11 +22,13 @@ app.use(
     message: { error: true, message: 'Demasiadas peticiones, intenta más tarde', code: 'RATE_LIMIT' },
   })
 );
-app.use(mongoSanitize());
 
 // ─── Body parsing ─────────────────────────────────────────────────────────────
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+
+// ─── NoSQL injection sanitization (must run after body parsing) ───────────────
+app.use(mongoSanitize());
 
 // ─── Static ──────────────────────────────────────────────────────────────────
 app.use('/uploads', express.static('uploads'));
