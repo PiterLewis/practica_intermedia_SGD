@@ -15,7 +15,7 @@ export const authenticate = async (req, _res, next) => {
 
     const user = await User.findById(payload.id);
     if (!user) {
-      return next(AppError.unauthorized('Usuario no encontrado'));
+      return next(AppError.unauthorized('Token no válido'));
     }
 
     req.user = user;
