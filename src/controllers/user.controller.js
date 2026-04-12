@@ -200,19 +200,22 @@ export const updateCompany = async (req, res, next) => {
     let company = await Company.findOne({ cif });
 
     if (company) {
-      // Join existing company → role becomes guest
+      // Unirse a empresa existente → pasa a ser guest
       user.company = company._id;
       user.role = 'guest';
-    } else {
-      // Create new company → user is owner with role admin
-      company = await Company.create({ ...companyData, owner: user._id });
-      user.company = company._id;
-      user.role = 'admin';
+      await user.save();
+      return res.json({
+        message: 'Te has unido a una empresa existente como colaborador',
+        company,
+      });
     }
 
+    // Nueva empresa → usuario es owner y mantiene rol admin
+    company = await Company.create({ ...companyData, owner: user._id });
+    user.company = company._id;
     await user.save();
 
-    res.json({ message: 'Empresa asignada correctamente', company });
+    res.json({ message: 'Empresa creada correctamente', company });
   } catch (err) {
     next(err);
   }
