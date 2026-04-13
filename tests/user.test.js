@@ -6,6 +6,7 @@ const TEST_DB = process.env.MONGODB_URI?.replace(/\/[^/?]+(\?|$)/, '/bildyapp_te
   'mongodb://localhost:27017/bildyapp_test';
 
 // Unique email per test run
+// hard code for the sake of simplicity, in real life we could use a library like uuid or nanoid
 const uid = Date.now();
 const EMAIL = `test_${uid}@example.com`;
 const PASSWORD = 'Password123';
